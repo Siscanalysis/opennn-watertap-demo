@@ -1,0 +1,2 @@
+scenario,seconds,salinity,recovery,pressure,area,brine_salinity,brine_pressure,permeate_salt,interface_conc,local_permeate,lcow,sec,permeate_ppm,flux_out,flux_avg
+S4_high_salinity,91.0,44,0.35,70,58.69496354,65.94267505,67.14403602,0.1340228158,73.34922863,0.9534568742,0.4874887336,2.796831857,389.3848315,9.558569216,21.10241849

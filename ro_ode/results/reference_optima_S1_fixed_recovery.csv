@@ -1,0 +1,2 @@
+scenario,seconds,salinity,recovery,pressure,area,brine_salinity,brine_pressure,permeate_salt,interface_conc,local_permeate,lcow,sec,permeate_ppm,flux_out,flux_avg
+S1_fixed_recovery,7.7,35,0.5,69.01910362,75.68774668,67.34272909,65.97289813,0.1644330178,74.12270406,1.284448152,0.4352202085,2.581284305,333.5227585,7.136514826,23.44205103

@@ -1,0 +1,2 @@
+scenario,seconds,salinity,recovery,pressure,area,brine_salinity,brine_pressure,permeate_salt,interface_conc,local_permeate,lcow,sec,permeate_ppm,flux_out,flux_avg
+S3_min_energy_design_flux,56.0,35,0.35,57.15089434,62.0996607,52.69472101,54.17089658,0.1109776285,58.1437276,0.7398487285,0.4280332621,2.316283935,321.572601,9.769498647,20

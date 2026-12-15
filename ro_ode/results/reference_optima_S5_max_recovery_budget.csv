@@ -1,0 +1,2 @@
+scenario,seconds,salinity,recovery,pressure,area,brine_salinity,brine_pressure,permeate_salt,interface_conc,local_permeate,lcow,sec,permeate_ppm,flux_out,flux_avg
+S5_max_recovery_budget,57.5,35,0.4711905214,66.7223642,71.71360938,63.93340961,63.71802493,0.1495398505,70.64057174,1.073981285,0.43,2.522596908,321.8636358,8.153347536,23.31557567

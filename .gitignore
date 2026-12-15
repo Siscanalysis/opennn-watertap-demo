@@ -30,3 +30,6 @@ to_show/models/bsm2_rain/run_log.txt
 
 # The CMake build of the trainers (build_surrogates.bat)
 /build/
+
+# The CMake build of the ODE toy (ro_ode/build.bat)
+/ro_ode/build/

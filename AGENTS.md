@@ -47,6 +47,7 @@ Follow "Retraining and rebuilding" in [to_show/README.md](to_show/README.md). `b
 | Path | Contents |
 |---|---|
 | `ro_flowsheet.py`, `generate_dataset.py`, `model/` | The reverse-osmosis toy: the WaterTAP wrapper, dataset generation and the OpenNN surrogate (C++) |
+| `ro_ode/` | The reverse-osmosis membrane as an ODE, solved and optimized by OpenNN's `ODEModel` (C++, `build.bat`), with a Python reference (`reference.py`) and a WaterTAP 1D check (`watertap_1d.py`). It needs an OpenNN source tree that has `ODEModel` in `OPENNN_SOURCE_DIR`; OpenNN 26.0.3 does not |
 | `bsm2_steady/` | The steady-state BSM2 toy: `bsm2_flowsheet.py` (the WaterTAP wrapper), data and surrogate |
 | `bsm2_dynamic/` | The plan for the dynamic benchmark |
 | `to_show/` | The demo: the built page, `src/`, `simulator/server.py`, `tools/`, the retrained networks (`models/`), the browser weights (`weights/`) and the WaterTAP-verified points (`data/`) |

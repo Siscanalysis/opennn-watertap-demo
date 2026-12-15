@@ -1,0 +1,3 @@
+scenario,method,seconds,salinity,recovery,pressure,area,brine_salinity,brine_pressure,permeate_salt,interface_conc,local_permeate,lcow,sec,permeate_ppm,flux_out,flux_avg
+S1_fixed_recovery,DomainContraction,431.415424,35,0.5,69.0153961,75.703476,67.3426743,65.9686279,0.164464682,74.1208572,1.2850008,0.435220208,2.58116809,333.586947,7.13320363,23.4371815
+S1_fixed_recovery,GeneticResponse,539.525347,35,0.5,69.0188522,75.6888046,67.3427277,65.9726105,0.164435133,74.1225815,1.28448498,0.435220205,2.58127635,333.527032,7.13629087,23.4417245
