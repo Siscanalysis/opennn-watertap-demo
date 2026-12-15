@@ -9,7 +9,8 @@
 //                              runs the scenarios (all, or those named), each writing
 //                              <root>/results/ode_optima_<scenario>.csv; the optimizers repair one
 //                              point at a time, so scenarios run side by side in separate processes.
-//                              The toy's budget is 20 iterations of 1000 points.
+//                              The toy's budget is 20 iterations of 1000 points, and of 100 points
+//                              for S3 and S4.
 //   ro_ode trajectory <root> <salinity> <recovery> <pressure> [points]
 //                              writes the profile along the module to <root>/results/ode_trajectory.csv
 //
@@ -56,6 +57,7 @@
 #include <fstream>
 #include <iomanip>
 #include <iostream>
+#include <optional>
 #include <sstream>
 #include <tuple>
 
@@ -472,11 +474,14 @@ struct Scenario
     string description;
     vector<pair<string, Sense>> objectives;
     vector<ConstraintSpec> constraints;
+    Index points_number = 1000;
 };
 
 
 // The scenarios of ../model/main.cpp, with the surrogate's quantities written as expressions.
 // The domain guard and the margins there protect the surrogate's training domain; an ODE needs neither.
+// S3 and S4 take 100 points per iteration: at 1000, DomainContraction had not finished either of them
+// after 1 h 36 min, while at 100 both optimizers land within 4e-5 of SLSQP's optimum.
 
 vector<Scenario> make_scenarios()
 {
@@ -499,12 +504,14 @@ vector<Scenario> make_scenarios()
         {"S3_min_energy_design_flux",
          "35 g/kg: minimum SEC at an average flux of at least 20 kg/m2/h",
          {{sec, Sense::Minimize}},
-         {seawater, quality, minimum_flux, pump_limit, {flux_avg, Condition::GreaterEqual, {20.0f}}}},
+         {seawater, quality, minimum_flux, pump_limit, {flux_avg, Condition::GreaterEqual, {20.0f}}},
+         100},
 
         {"S4_high_salinity",
          "44 g/kg: minimum LCOW with a 70 bar pump",
          {{lcow, Sense::Minimize}},
-         {{"salinity", Condition::Equal, {44.0f}}, quality, minimum_flux, {"pressure", Condition::LessEqual, {70.0f}}}},
+         {{"salinity", Condition::Equal, {44.0f}}, quality, minimum_flux, {"pressure", Condition::LessEqual, {70.0f}}},
+         100},
 
         {"S5_max_recovery_budget",
          "35 g/kg: maximum recovery with LCOW of at most 0.430 $/m3",
@@ -543,21 +550,18 @@ VectorR write_point(ostream& file, const ODEModel& model, const Report& report, 
 
 int optimize(const filesystem::path& root, const vector<string>& arguments)
 {
-    // --iterations N and --points N change the toy's budget of 20 iterations of 1000 points, and
-    // the method names in the results then carry it (DomainContraction_20x100); the other
-    // arguments name scenarios.
+    // --iterations N and --points N change the toy's budget of 20 iterations of 1000 points (100
+    // for S3 and S4), and the method names in the results then carry any budget other than 20 of
+    // 1000 (DomainContraction_20x100); the other arguments name scenarios.
 
     Index iterations_number = 20;
-    Index points_number = 1000;
+    optional<Index> points_option;
     vector<string> selected;
 
     for (size_t i = 0; i < arguments.size(); i++)
         if (arguments[i] == "--iterations" && i + 1 < arguments.size()) iterations_number = stol(arguments[++i]);
-        else if (arguments[i] == "--points" && i + 1 < arguments.size()) points_number = stol(arguments[++i]);
+        else if (arguments[i] == "--points" && i + 1 < arguments.size()) points_option = stol(arguments[++i]);
         else selected.push_back(arguments[i]);
-
-    const string budget = iterations_number == 20 && points_number == 1000
-        ? "" : "_" + to_string(iterations_number) + "x" + to_string(points_number);
 
     const ODEModel search_model = make_model(RELAXATION_RATE, OPTIMIZATION_TOLERANCE);
     const ODEModel model = make_model();
@@ -572,7 +576,13 @@ int optimize(const filesystem::path& root, const vector<string>& arguments)
 
     for (const Scenario& scenario : scenarios)
     {
-        cout << "\n" << scenario.name << ": " << scenario.description << endl;
+        const Index points_number = points_option.value_or(scenario.points_number);
+
+        const string budget = iterations_number == 20 && points_number == 1000
+            ? "" : "_" + to_string(iterations_number) + "x" + to_string(points_number);
+
+        cout << "\n" << scenario.name << ": " << scenario.description << " (" << iterations_number
+             << " iterations of " << points_number << " points)" << endl;
 
         ofstream optima(root / "results" / ("ode_optima_" + scenario.name + ".csv"));
         optima << setprecision(9) << "scenario,method,seconds";

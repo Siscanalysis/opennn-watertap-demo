@@ -82,14 +82,14 @@ ro_ode\build.bat
 |---|---|---|---|
 | Solver check | `ro_ode check .` | `results/ode_points.csv`, `results/ode_solver_study.csv` | 2 s |
 | Python reference | `python reference.py check`, and again with `--single` | `results/reference_check.csv`, `results/reference_check_single.csv` | 30 s each |
-| Optimize | `ro_ode optimize . [scenario ...] [--iterations N] [--points N]` | `results/ode_optima_<scenario>.csv`, `results/ode_pareto_S6_*.csv` | 7 to 46 min per scenario and optimizer; S3 and S4 over 1.5 h |
+| Optimize | `ro_ode optimize . [scenario ...] [--iterations N] [--points N]` | `results/ode_optima_<scenario>.csv`, `results/ode_pareto_S6_*.csv` | 7 to 46 min per scenario and optimizer; S3 and S4, at 100 points, 4 to 13 min |
 | SLSQP optima | `python reference.py optimize [scenario ...]` | `results/reference_optima_<scenario>.csv` | 8 to 91 s per scenario |
 | True S6 front | `python reference.py front` | `results/reference_front.csv` | 3 min |
 | Comparison | `python reference.py compare` | `results/ode_comparison.md` | 5 s |
 | WaterTAP membranes | `python watertap_1d.py convergence`, then `python watertap_1d.py optima [scenario ...]` | `results/watertap_1d_convergence.csv`, `results/watertap_1d_optima.csv` | 17 min, then 2 to 3 min per answer |
 | Profile | `ro_ode trajectory . 35 0.5 60` | `results/ode_trajectory.csv` | under 1 s |
 
-`ro_ode optimize .` runs all six scenarios in turn. `--iterations` and `--points` set the budget, 20 iterations of 1000 points by default; another budget is added to the method's name, as in `DomainContraction_20x100`. The optimizers repair one candidate at a time, so each scenario runs on one core, and naming one scenario per process (`ro_ode optimize . S1_fixed_recovery`, and so on) runs them side by side. The search solves the model at a relative tolerance of 10⁻⁶, and each answer is solved again at 10⁻⁸ for the results.
+`ro_ode optimize .` runs all six scenarios in turn. `--iterations` and `--points` set the budget, 20 iterations of 1000 points by default and of 100 points for S3 and S4 (see Verification); a budget other than 20 iterations of 1000 points is added to the method's name, as in `DomainContraction_20x100`. The optimizers repair one candidate at a time, so each scenario runs on one core, and naming one scenario per process (`ro_ode optimize . S1_fixed_recovery`, and so on) runs them side by side. The search solves the model at a relative tolerance of 10⁻⁶, and each answer is solved again at 10⁻⁸ for the results.
 
 ## Verification
 
@@ -164,7 +164,7 @@ The scenarios are the toy's (`../model/main.cpp`), each with the limits of Water
 
 S5's budget is 1.4% above the continuous module's minimum LCOW (S2, 0.4241 $/m³), as the toy's 0.420 is 1.3% above its own minimum (0.4147).
 
-Each scenario runs with `DomainContraction` and `GeneticResponse` at the toy's settings: 20 iterations of 1000 points, seed 1. S3 and S4 ran at 20 iterations of 100 points instead, as at 1000 points `DomainContraction` had not finished either of them after 1 h 36 min. S5 ran at both budgets. The reference optimum is scipy's SLSQP on `reference.py`, started from the best feasible point of a grid of 11 recoveries by 9 pressures. The true S6 front is the minimum LCOW at 35 recoveries from 0.35 to 0.60.
+Each scenario runs with `DomainContraction` and `GeneticResponse` at the toy's settings: 20 iterations of 1000 points, seed 1. S3 and S4 take 100 points per iteration, their default in `main.cpp`, as at 1000 points `DomainContraction` had not finished either of them after 1 h 36 min. S5 ran at both budgets (the second with `--points 100`). The reference optimum is scipy's SLSQP on `reference.py`, started from the best feasible point of a grid of 11 recoveries by 9 pressures. The true S6 front is the minimum LCOW at 35 recoveries from 0.35 to 0.60.
 
 ## Results
 
@@ -216,7 +216,7 @@ On the continuous module, the toy's S1 optimum (recovery 0.5, 58.46 bar) needs 2
 
    WaterTAP's default 1D membrane errs the other way: 7 to 12% too much area at OpenNN's answers, and 43% at the check point.
 3. **Stiffness detection is what makes the ODE usable.** At the check point, Dormand–Prince alone runs into the 5000-step limit. The automatic method spends three quarters of its steps in Radau IIA, and its cost does not change from λ = 10⁴ to 10⁹.
-4. **The price is time.** A solve takes 10 to 15 ms, and 40 to 180 ms for a point past the osmotic limit. Both optimizers repair one candidate at a time, and each repair solves the model again for its Jacobians. At the toy's budget of 20 iterations of 1000 points, an optimizer takes 7 to 15 minutes on S1, S2 and S6 and 25 to 46 minutes on S5, and `DomainContraction` had not finished S3 or S4 after 1 h 36 min. Two things slow them down. S3's average flux and S5's LCOW budget are output limits active at the optimum, so as the search closes in, more of its candidates fall just outside and need a repair. At S4's 44 g/kg and 70 bar, 82 of a grid of 99 points lie past the osmotic limit, where solves fail slowly, and only 2 meet the output limits (at 35 g/kg and 80 bar, 47 and 37). `DomainContraction` draws up to 20 batches for a local domain and still collects fewer feasible points than it asks for. At 20 iterations of 100 points, S3 to S5 take 3 to 13 minutes and still land within 1.2·10⁻⁴ of SLSQP. The toy's network runs all its scenarios in 2 minutes. SLSQP on the Python reference needs 8 to 91 s, but only because the problem is smooth and two-dimensional, and SLSQP starts from a grid.
+4. **The price is time.** A solve takes 10 to 15 ms, and 40 to 180 ms for a point past the osmotic limit. Both optimizers repair one candidate at a time, and each repair solves the model again for its Jacobians. At 20 iterations of 1000 points, the toy's budget for all but S3 and S4, an optimizer takes 7 to 15 minutes on S1, S2 and S6 and 25 to 46 minutes on S5, and `DomainContraction` had not finished S3 or S4 after 1 h 36 min. Two things slow them down. S3's average flux and S5's LCOW budget are output limits active at the optimum, so as the search closes in, more of its candidates fall just outside and need a repair. At S4's 44 g/kg and 70 bar, 82 of a grid of 99 points lie past the osmotic limit, where solves fail slowly, and only 2 meet the output limits (at 35 g/kg and 80 bar, 47 and 37). `DomainContraction` draws up to 20 batches for a local domain and still collects fewer feasible points than it asks for. At 20 iterations of 100 points, S3 to S5 take 3 to 13 minutes and still land within 1.2·10⁻⁴ of SLSQP. The toy's network runs all its scenarios in 2 minutes. SLSQP on the Python reference needs 8 to 91 s, but only because the problem is smooth and two-dimensional, and SLSQP starts from a grid.
 
 ## Files
 
